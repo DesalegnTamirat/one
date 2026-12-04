@@ -16,3 +16,11 @@
 - Applied initial Prisma migration `20261204070305_init_core_schema` to PostgreSQL 16 and verified idempotent seeding via `prisma:seed` run twice.
 - Wired global `PrismaModule` / `PrismaService` with graceful disconnect and updated `/api/v1/health/ready` to return `503` when PostgreSQL is unreachable.
 - Documented schema, composite tenant constraints, migration rules, and backup/restore commands in `DATABASE_DESIGN.md`.
+
+## 2026-12-04 — Mission 3 (Authentication, Rotating Refresh Tokens & CSRF)
+
+- Added `PasswordResetToken` model to `apps/api/prisma/schema.prisma` and applied migration `20261204071219_add_password_reset_tokens`.
+- Implemented `AuthModule` (`register`, `login`, `refresh`, `logout`, `logout-all`, `sessions`, `password-reset/request`, `password-reset/confirm`, `me`) with Argon2id hashing (`memoryCost: 65536`, `timeCost: 3`), short-lived JWT access tokens, and SHA-256 hashed rotating opaque refresh tokens in `HttpOnly` cookies.
+- Implemented refresh-token reuse detection: replaying a rotated/revoked token revokes the entire `familyId` session chain and records `auth.token.reuse_detected` in `AuditLog`.
+- Added HMAC-signed double-submit `CsrfGuard`, `helmet()`, `cookie-parser`, and `@nestjs/throttler` rate limiting.
+- Verified with `auth.e2e-spec.ts` against PostgreSQL (`localhost:5436/flowdesk_dev`).
