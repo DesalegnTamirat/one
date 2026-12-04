@@ -8,8 +8,8 @@ Last Updated: 2026-12-04
 | :--- | :--- | :--- |
 | Audit | Completed | Verified empty workspace; established greenfield baseline |
 | Mission 1: Monorepo, Tooling, Docker Compose & Core Docs | Completed | Workspace, `apps/api`, `apps/web`, `packages/shared`, Docker Compose, ADRs |
-| Mission 2: Core Prisma Schema, Migrations & Seed | Pending | Next |
-| Mission 3: Auth, Rotating Refresh Tokens & CSRF | Pending | — |
+| Mission 2: Core Prisma Schema, Migrations & Seed | Completed | Prisma 6.1.0, `init_core_schema` migration, `PrismaService`, DB readiness probe, idempotent seed |
+| Mission 3: Auth, Rotating Refresh Tokens & CSRF | Pending | Next |
 | Mission 4: Organizations, RBAC & Tenant Isolation | Pending | — |
 | Mission 5: Observability, Error Envelope & Audit Logs | Pending | — |
 | Mission 6: Teams, Projects & Tasks API | Pending | — |
