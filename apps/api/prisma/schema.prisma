@@ -21,6 +21,27 @@ enum InvitationStatus {
   EXPIRED
 }
 
+enum ProjectStatus {
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
@@ -52,6 +73,9 @@ model Organization {
   memberships OrganizationMembership[]
   invitations OrganizationInvitation[]
   auditLogs   AuditLog[]
+  teams       Team[]
+  projects    Project[]
+  tasks       Task[]
 }
 
 model OrganizationMembership {
@@ -62,8 +86,11 @@ model OrganizationMembership {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization       Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamMemberships    TeamMember[]
+  projectMemberships ProjectMember[]
+  assignedTasks      Task[]          @relation("TaskAssignee")
 
   @@unique([organizationId, userId])
   @@unique([id, organizationId])
@@ -119,6 +146,98 @@ model PasswordResetToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, usedAt])
+}
+
+model Team {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  name           String
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      TeamMember[]
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+}
+
+model TeamMember {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  teamId         String   @db.Uuid
+  membershipId   String   @db.Uuid
+  createdAt      DateTime @default(now())
+
+  team       Team                   @relation(fields: [teamId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([teamId, membershipId])
+  @@index([organizationId, teamId])
+}
+
+model Project {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  name           String
+  description    String?
+  status         ProjectStatus @default(ACTIVE)
+  deadline       DateTime?
+  archivedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      ProjectMember[]
+  tasks        Task[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, deadline])
+}
+
+model ProjectMember {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  projectId      String   @db.Uuid
+  membershipId   String   @db.Uuid
+  createdAt      DateTime @default(now())
+
+  project    Project                @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership OrganizationMembership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([projectId, membershipId])
+  @@index([organizationId, projectId])
+}
+
+model Task {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @db.Uuid
+  projectId            String       @db.Uuid
+  parentTaskId         String?      @db.Uuid
+  assigneeMembershipId String?      @db.Uuid
+  title                String
+  description          String?
+  status               TaskStatus   @default(TODO)
+  priority             TaskPriority @default(MEDIUM)
+  labels               String[]     @default([])
+  dueDate              DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project                 @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  parentTask   Task?                   @relation("TaskSubtasks", fields: [parentTaskId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  subtasks     Task[]                  @relation("TaskSubtasks")
+  assignee     OrganizationMembership? @relation("TaskAssignee", fields: [assigneeMembershipId, organizationId], references: [id, organizationId], onDelete: SetNull)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, projectId, status])
+  @@index([organizationId, assigneeMembershipId, status])
+  @@index([organizationId, dueDate])
 }
 
 model AuditLog {

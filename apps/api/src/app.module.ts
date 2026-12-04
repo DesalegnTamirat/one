@@ -10,7 +10,10 @@ import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { ProjectsModule } from './modules/projects/projects.module';
 import { RbacModule } from './modules/rbac/rbac.module';
+import { TasksModule } from './modules/tasks/tasks.module';
+import { TeamsModule } from './modules/teams/teams.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -30,6 +33,9 @@ import { PrismaModule } from './prisma/prisma.module';
     RbacModule,
     AuthModule,
     OrganizationsModule,
+    TeamsModule,
+    ProjectsModule,
+    TasksModule,
     AuditModule,
     HealthModule,
   ],

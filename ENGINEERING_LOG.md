@@ -39,3 +39,9 @@
 - Added `MetricsModule` (`GET /api/v1/metrics`) exporting Prometheus-compatible counters and uptime gauges.
 - Added read-only `AuditModule` (`GET /api/v1/organizations/:orgId/audit-logs`) gated by `Permission.AUDIT_READ` with pagination and date/action/actor/resource filters.
 - Documented `OBSERVABILITY.md` and verified with `apps/api/test/observability-audit.e2e-spec.ts`.
+
+## 2026-12-04 — Mission 6 (Teams, Projects & Tasks API)
+
+- Extended `apps/api/prisma/schema.prisma` with `Team`, `TeamMember`, `Project`, `ProjectMember`, and `Task` (with self-referential subtasks), enforcing composite `[id, organizationId]` foreign keys across all tenant-owned relationships; applied migration `20261204083636_add_teams_projects_tasks`.
+- Implemented `TeamsModule`, `ProjectsModule` (pagination, search/status filters, member assignment, archiving, and `groupBy` progress calculation), and `TasksModule` (subtasks, priorities, statuses, labels, deadlines, sorting, filtering, and automatic `completedAt` transitions).
+- Verified RBAC (`MEMBER` write vs `MANAGER`/`OWNER` delete), progress calculation, and cross-tenant isolation in `apps/api/test/work-management.e2e-spec.ts`.

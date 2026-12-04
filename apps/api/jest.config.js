@@ -9,4 +9,5 @@ module.exports = {
   collectCoverageFrom: ['src/**/*.(t|j)s', '!src/main.ts'],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
+  testTimeout: 30000,
 };

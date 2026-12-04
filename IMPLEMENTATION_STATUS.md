@@ -12,8 +12,8 @@ Last Updated: 2026-12-04
 | Mission 3: Auth, Rotating Refresh Tokens & CSRF | Completed | Argon2id, JWT, `HttpOnly` rotating refresh tokens, reuse detection, sessions, password reset, CSRF, rate limiting |
 | Mission 4: Organizations, RBAC & Tenant Isolation | Completed | `TenantGuard`, `PermissionsGuard`, `OWNER`/`ADMIN`/`MANAGER`/`MEMBER` matrix, org CRUD, invitations, switching, isolation tests |
 | Mission 5: Observability, Error Envelope & Audit Logs | Completed | Request IDs, structured logs, `AllExceptionsFilter`, `/metrics`, read-only `AuditModule`, `OBSERVABILITY.md` |
-| Mission 6: Teams, Projects & Tasks API | Pending | Next |
-| Mission 7: Redis/BullMQ Worker, Comments & Notifications | Pending | — |
+| Mission 6: Teams, Projects & Tasks API | Completed | Composite-keyed `Team`/`Project`/`Task` schema, subtasks, progress, archiving, filtering/sorting/pagination, isolation tests |
+| Mission 7: Redis/BullMQ Worker, Comments & Notifications | Pending | Next |
 | Mission 8: S3-Compatible File Storage & Access Control | Pending | — |
 | Mission 9: Dashboard, Reporting & Targeted Caching | Pending | — |
 | Mission 10: Next.js Web Application & E2E Suite | Pending | — |
