@@ -5,6 +5,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv } from './config/env.validation';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { RbacModule } from './modules/rbac/rbac.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -20,7 +22,9 @@ import { PrismaModule } from './prisma/prisma.module';
       },
     ]),
     PrismaModule,
+    RbacModule,
     AuthModule,
+    OrganizationsModule,
     HealthModule,
   ],
   providers: [

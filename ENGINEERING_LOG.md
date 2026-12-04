@@ -24,3 +24,10 @@
 - Implemented refresh-token reuse detection: replaying a rotated/revoked token revokes the entire `familyId` session chain and records `auth.token.reuse_detected` in `AuditLog`.
 - Added HMAC-signed double-submit `CsrfGuard`, `helmet()`, `cookie-parser`, and `@nestjs/throttler` rate limiting.
 - Verified with `auth.e2e-spec.ts` against PostgreSQL (`localhost:5436/flowdesk_dev`).
+
+## 2026-12-04 — Mission 4 (Organizations, RBAC & Tenant Isolation)
+
+- Defined `Permission` enum and `ROLE_PERMISSIONS` matrix in `packages/shared` for `OWNER`, `ADMIN`, `MANAGER`, and `MEMBER`.
+- Implemented global `RbacModule` with `TenantGuard` (validates `:orgId` / `x-organization-id` against `OrganizationMembership` and rejects conflicting route/header IDs) and `PermissionsGuard` (`@RequirePermissions`).
+- Implemented `OrganizationsModule` with org creation (transactional `OWNER` assignment), org listing, detail/update/settings, organization switching, member listing, role updates (with last-`OWNER` protection and `OWNER`-only promotion/demotion guard), member removal, and SHA-256 hashed invitations with email-bound acceptance.
+- Verified RBAC permissions and cross-tenant isolation in `apps/api/test/organizations.e2e-spec.ts`.
