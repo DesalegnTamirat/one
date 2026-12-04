@@ -60,8 +60,10 @@ describe('HealthController (e2e)', () => {
     mockPrismaService.isHealthy.mockResolvedValueOnce(false);
     const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(503);
     expect(res.body).toMatchObject({
-      status: 'error',
-      service: 'flowdesk-api',
+      statusCode: 503,
+      message: 'Database is unreachable',
+      path: '/api/v1/health/ready',
     });
+    expect(typeof res.body.requestId).toBe('string');
   });
 });

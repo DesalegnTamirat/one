@@ -27,12 +27,7 @@ export class HealthController {
   async getReadiness(): Promise<HealthCheckResponse> {
     const dbReady = await this.prisma.isHealthy();
     if (!dbReady) {
-      throw new ServiceUnavailableException({
-        status: 'error',
-        service: 'flowdesk-api',
-        timestamp: new Date().toISOString(),
-        uptimeSeconds: Math.floor(process.uptime()),
-      });
+      throw new ServiceUnavailableException('Database is unreachable');
     }
 
     return {
