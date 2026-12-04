@@ -11,8 +11,8 @@ Last Updated: 2026-12-04
 | Mission 2: Core Prisma Schema, Migrations & Seed | Completed | Prisma 6.1.0, `init_core_schema` migration, `PrismaService`, DB readiness probe, idempotent seed |
 | Mission 3: Auth, Rotating Refresh Tokens & CSRF | Completed | Argon2id, JWT, `HttpOnly` rotating refresh tokens, reuse detection, sessions, password reset, CSRF, rate limiting |
 | Mission 4: Organizations, RBAC & Tenant Isolation | Completed | `TenantGuard`, `PermissionsGuard`, `OWNER`/`ADMIN`/`MANAGER`/`MEMBER` matrix, org CRUD, invitations, switching, isolation tests |
-| Mission 5: Observability, Error Envelope & Audit Logs | Pending | Next |
-| Mission 6: Teams, Projects & Tasks API | Pending | — |
+| Mission 5: Observability, Error Envelope & Audit Logs | Completed | Request IDs, structured logs, `AllExceptionsFilter`, `/metrics`, read-only `AuditModule`, `OBSERVABILITY.md` |
+| Mission 6: Teams, Projects & Tasks API | Pending | Next |
 | Mission 7: Redis/BullMQ Worker, Comments & Notifications | Pending | — |
 | Mission 8: S3-Compatible File Storage & Access Control | Pending | — |
 | Mission 9: Dashboard, Reporting & Targeted Caching | Pending | — |

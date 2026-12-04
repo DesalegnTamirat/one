@@ -31,3 +31,11 @@
 - Implemented global `RbacModule` with `TenantGuard` (validates `:orgId` / `x-organization-id` against `OrganizationMembership` and rejects conflicting route/header IDs) and `PermissionsGuard` (`@RequirePermissions`).
 - Implemented `OrganizationsModule` with org creation (transactional `OWNER` assignment), org listing, detail/update/settings, organization switching, member listing, role updates (with last-`OWNER` protection and `OWNER`-only promotion/demotion guard), member removal, and SHA-256 hashed invitations with email-bound acceptance.
 - Verified RBAC permissions and cross-tenant isolation in `apps/api/test/organizations.e2e-spec.ts`.
+
+## 2026-12-04 — Mission 5 (Observability, Error Envelope & Audit Logs)
+
+- Added `RequestContextMiddleware` for `x-request-id` correlation, request duration measurement, and structured JSON request logging.
+- Added global `AllExceptionsFilter` emitting standardized `ApiErrorResponse` payloads with `requestId` and `timestamp`.
+- Added `MetricsModule` (`GET /api/v1/metrics`) exporting Prometheus-compatible counters and uptime gauges.
+- Added read-only `AuditModule` (`GET /api/v1/organizations/:orgId/audit-logs`) gated by `Permission.AUDIT_READ` with pagination and date/action/actor/resource filters.
+- Documented `OBSERVABILITY.md` and verified with `apps/api/test/observability-audit.e2e-spec.ts`.
