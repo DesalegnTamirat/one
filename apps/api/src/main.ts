@@ -2,6 +2,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import type { AppEnv } from './config/env.validation';
 
@@ -13,6 +15,8 @@ async function bootstrap(): Promise<void> {
   const prefix = configService.get('API_PREFIX', { infer: true });
   const corsOrigin = configService.get('CORS_ORIGIN', { infer: true });
 
+  app.use(helmet());
+  app.use(cookieParser());
   app.setGlobalPrefix(prefix);
   app.enableCors({
     origin: corsOrigin.split(',').map((origin) => origin.trim()),

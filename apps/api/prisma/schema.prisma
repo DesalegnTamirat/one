@@ -32,10 +32,11 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  memberships     OrganizationMembership[]
-  refreshTokens   RefreshToken[]
-  sentInvitations OrganizationInvitation[] @relation("InvitedByUser")
-  auditLogs       AuditLog[]               @relation("AuditActor")
+  memberships         OrganizationMembership[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  sentInvitations     OrganizationInvitation[] @relation("InvitedByUser")
+  auditLogs           AuditLog[]               @relation("AuditActor")
 
   @@index([isActive])
 }
@@ -105,6 +106,19 @@ model RefreshToken {
 
   @@index([userId, revokedAt])
   @@index([familyId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
 }
 
 model AuditLog {
