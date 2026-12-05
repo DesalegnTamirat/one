@@ -53,7 +53,7 @@ export class CollaborationService {
         data: {
           organizationId,
           taskId,
-          actorMembershipId,
+          actorUserId,
           action: 'comment.added',
           metadata: { commentId: created.id },
         },
@@ -144,9 +144,7 @@ export class CollaborationService {
       orderBy: { createdAt: 'desc' },
       include: {
         actor: {
-          include: {
-            user: { select: { id: true, email: true, fullName: true } },
-          },
+          select: { id: true, email: true, fullName: true },
         },
       },
     });

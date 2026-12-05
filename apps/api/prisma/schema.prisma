@@ -65,6 +65,7 @@ model User {
   sentInvitations     OrganizationInvitation[] @relation("InvitedByUser")
   auditLogs           AuditLog[]               @relation("AuditActor")
   notifications       Notification[]
+  taskActivities      TaskActivity[]           @relation("TaskActivityActor")
 
   @@index([isActive])
 }
@@ -100,7 +101,6 @@ model OrganizationMembership {
   projectMemberships ProjectMember[]
   assignedTasks      Task[]          @relation("TaskAssignee")
   taskComments       TaskComment[]
-  taskActivities     TaskActivity[]
 
   @@unique([organizationId, userId])
   @@unique([id, organizationId])
@@ -268,16 +268,16 @@ model TaskComment {
 }
 
 model TaskActivity {
-  id                String   @id @default(uuid()) @db.Uuid
-  organizationId    String   @db.Uuid
-  taskId            String   @db.Uuid
-  actorMembershipId String?  @db.Uuid
-  action            String
-  metadata          Json     @default("{}")
-  createdAt         DateTime @default(now())
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  taskId         String   @db.Uuid
+  actorUserId    String?  @db.Uuid
+  action         String
+  metadata       Json     @default("{}")
+  createdAt      DateTime @default(now())
 
-  task  Task                    @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
-  actor OrganizationMembership? @relation(fields: [actorMembershipId, organizationId], references: [id, organizationId], onDelete: SetNull)
+  task  Task  @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  actor User? @relation("TaskActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, taskId, createdAt])
 }
