@@ -1,12 +1,14 @@
+import { BullModule } from '@nestjs/bullmq';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { RequestContextMiddleware } from './common/middleware/request-context.middleware';
-import { validateEnv } from './config/env.validation';
+import { validateEnv, type AppEnv } from './config/env.validation';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CollaborationModule } from './modules/collaboration/collaboration.module';
 import { HealthModule } from './modules/health/health.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
@@ -22,6 +24,16 @@ import { PrismaModule } from './prisma/prisma.module';
       isGlobal: true,
       validate: validateEnv,
     }),
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService<AppEnv, true>) => ({
+        connection: {
+          host: configService.get('REDIS_HOST', { infer: true }),
+          port: configService.get('REDIS_PORT', { infer: true }),
+          maxRetriesPerRequest: null,
+        },
+      }),
+    }),
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
@@ -36,6 +48,7 @@ import { PrismaModule } from './prisma/prisma.module';
     TeamsModule,
     ProjectsModule,
     TasksModule,
+    CollaborationModule,
     AuditModule,
     HealthModule,
   ],

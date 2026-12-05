@@ -7,6 +7,8 @@ const envSchema = z
     API_PREFIX: z.string().min(1).default('api/v1'),
     CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
     DATABASE_URL: z.string().min(1).optional(),
+    REDIS_HOST: z.string().min(1).default('localhost'),
+    REDIS_PORT: z.coerce.number().int().positive().default(6381),
     REDIS_URL: z.string().min(1).optional(),
     JWT_ACCESS_SECRET: z
       .string()

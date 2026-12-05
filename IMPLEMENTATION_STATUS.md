@@ -13,8 +13,8 @@ Last Updated: 2026-12-04
 | Mission 4: Organizations, RBAC & Tenant Isolation | Completed | `TenantGuard`, `PermissionsGuard`, `OWNER`/`ADMIN`/`MANAGER`/`MEMBER` matrix, org CRUD, invitations, switching, isolation tests |
 | Mission 5: Observability, Error Envelope & Audit Logs | Completed | Request IDs, structured logs, `AllExceptionsFilter`, `/metrics`, read-only `AuditModule`, `OBSERVABILITY.md` |
 | Mission 6: Teams, Projects & Tasks API | Completed | Composite-keyed `Team`/`Project`/`Task` schema, subtasks, progress, archiving, filtering/sorting/pagination, isolation tests |
-| Mission 7: Redis/BullMQ Worker, Comments & Notifications | Pending | Next |
-| Mission 8: S3-Compatible File Storage & Access Control | Pending | — |
+| Mission 7: Redis/BullMQ Worker, Comments & Notifications | Completed | `TaskComment`, `TaskActivity`, `Notification` models, Redis/BullMQ queue & idempotent processor, `@mention` dispatch, e2e tests |
+| Mission 8: S3-Compatible File Storage & Access Control | Pending | Next |
 | Mission 9: Dashboard, Reporting & Targeted Caching | Pending | — |
 | Mission 10: Next.js Web Application & E2E Suite | Pending | — |
 | Mission 11: CI/CD, Container Security & k6 Load Testing | Pending | — |

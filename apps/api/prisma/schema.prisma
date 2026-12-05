@@ -42,6 +42,12 @@ enum TaskPriority {
   URGENT
 }
 
+enum NotificationType {
+  TASK_MENTION
+  TASK_ASSIGNED
+  COMMENT_ADDED
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
@@ -58,6 +64,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   sentInvitations     OrganizationInvitation[] @relation("InvitedByUser")
   auditLogs           AuditLog[]               @relation("AuditActor")
+  notifications       Notification[]
 
   @@index([isActive])
 }
@@ -70,12 +77,13 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  memberships OrganizationMembership[]
-  invitations OrganizationInvitation[]
-  auditLogs   AuditLog[]
-  teams       Team[]
-  projects    Project[]
-  tasks       Task[]
+  memberships   OrganizationMembership[]
+  invitations   OrganizationInvitation[]
+  auditLogs     AuditLog[]
+  teams         Team[]
+  projects      Project[]
+  tasks         Task[]
+  notifications Notification[]
 }
 
 model OrganizationMembership {
@@ -91,6 +99,8 @@ model OrganizationMembership {
   teamMemberships    TeamMember[]
   projectMemberships ProjectMember[]
   assignedTasks      Task[]          @relation("TaskAssignee")
+  taskComments       TaskComment[]
+  taskActivities     TaskActivity[]
 
   @@unique([organizationId, userId])
   @@unique([id, organizationId])
@@ -233,11 +243,62 @@ model Task {
   parentTask   Task?                   @relation("TaskSubtasks", fields: [parentTaskId, organizationId], references: [id, organizationId], onDelete: Cascade)
   subtasks     Task[]                  @relation("TaskSubtasks")
   assignee     OrganizationMembership? @relation("TaskAssignee", fields: [assigneeMembershipId, organizationId], references: [id, organizationId], onDelete: SetNull)
+  comments     TaskComment[]
+  activities   TaskActivity[]
 
   @@unique([id, organizationId])
   @@index([organizationId, projectId, status])
   @@index([organizationId, assigneeMembershipId, status])
   @@index([organizationId, dueDate])
+}
+
+model TaskComment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  organizationId     String   @db.Uuid
+  taskId             String   @db.Uuid
+  authorMembershipId String   @db.Uuid
+  body               String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  task   Task                   @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  author OrganizationMembership @relation(fields: [authorMembershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId, taskId, createdAt])
+}
+
+model TaskActivity {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @db.Uuid
+  taskId            String   @db.Uuid
+  actorMembershipId String?  @db.Uuid
+  action            String
+  metadata          Json     @default("{}")
+  createdAt         DateTime @default(now())
+
+  task  Task                    @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  actor OrganizationMembership? @relation(fields: [actorMembershipId, organizationId], references: [id, organizationId], onDelete: SetNull)
+
+  @@index([organizationId, taskId, createdAt])
+}
+
+model Notification {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid
+  recipientUserId String           @db.Uuid
+  type            NotificationType
+  title           String
+  body            String
+  resourceType    String
+  resourceId      String
+  idempotencyKey  String           @unique
+  readAt          DateTime?
+  createdAt       DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipient    User         @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, recipientUserId, readAt, createdAt])
 }
 
 model AuditLog {

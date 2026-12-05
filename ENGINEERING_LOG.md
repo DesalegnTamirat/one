@@ -45,3 +45,10 @@
 - Extended `apps/api/prisma/schema.prisma` with `Team`, `TeamMember`, `Project`, `ProjectMember`, and `Task` (with self-referential subtasks), enforcing composite `[id, organizationId]` foreign keys across all tenant-owned relationships; applied migration `20261204083636_add_teams_projects_tasks`.
 - Implemented `TeamsModule`, `ProjectsModule` (pagination, search/status filters, member assignment, archiving, and `groupBy` progress calculation), and `TasksModule` (subtasks, priorities, statuses, labels, deadlines, sorting, filtering, and automatic `completedAt` transitions).
 - Verified RBAC (`MEMBER` write vs `MANAGER`/`OWNER` delete), progress calculation, and cross-tenant isolation in `apps/api/test/work-management.e2e-spec.ts`.
+
+## 2026-12-05 — Mission 7 (Redis/BullMQ Worker, Comments & Notifications)
+
+- Added `TaskComment`, `TaskActivity`, and `Notification` (with unique `idempotencyKey`) to `apps/api/prisma/schema.prisma` and applied migration `20261205060531_add_collaboration_notifications`.
+- Wired `@nestjs/bullmq` + `ioredis` against Redis (`localhost:6381`) with exponential backoff retries (`attempts: 3`) and an idempotent `NotificationsProcessor` (`upsert` on `idempotencyKey`).
+- Implemented `CollaborationModule` for task comments, org-scoped `@email` mention parsing, task activity history, and notification listing/mark-read endpoints.
+- Verified BullMQ mention dispatch, processor idempotency on duplicate jobs, and cross-tenant isolation in `apps/api/test/collaboration.e2e-spec.ts`.
