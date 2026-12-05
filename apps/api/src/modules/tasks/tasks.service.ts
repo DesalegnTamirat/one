@@ -1,11 +1,15 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { TaskPriority, TaskStatus, type Prisma } from '@prisma/client';
+import { RedisCacheService } from '../../common/cache/redis-cache.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { CreateTaskDto, TaskQueryDto, UpdateTaskDto } from './dto/tasks.dto';
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: RedisCacheService,
+  ) {}
 
   async create(
     organizationId: string,
@@ -71,6 +75,7 @@ export class TasksService {
       },
     });
 
+    await this.cache.invalidateOrganization(organizationId);
     return task;
   }
 
@@ -149,6 +154,7 @@ export class TasksService {
       throw new NotFoundException('Task not found in this organization');
     }
 
+    await this.cache.invalidateOrganization(organizationId);
     return task;
   }
 
@@ -212,6 +218,7 @@ export class TasksService {
       },
     });
 
+    await this.cache.invalidateOrganization(organizationId);
     return updated;
   }
 
@@ -231,6 +238,7 @@ export class TasksService {
       },
     });
 
+    await this.cache.invalidateOrganization(organizationId);
     return { success: true };
   }
 

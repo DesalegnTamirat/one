@@ -3,6 +3,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { CacheModule } from './common/cache/cache.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { RequestContextMiddleware } from './common/middleware/request-context.middleware';
 import { validateEnv, type AppEnv } from './config/env.validation';
@@ -15,6 +16,7 @@ import { MetricsModule } from './modules/metrics/metrics.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { RbacModule } from './modules/rbac/rbac.module';
+import { ReportingModule } from './modules/reporting/reporting.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -42,6 +44,7 @@ import { PrismaModule } from './prisma/prisma.module';
       },
     ]),
     PrismaModule,
+    CacheModule,
     MetricsModule,
     RbacModule,
     AuthModule,
@@ -51,6 +54,7 @@ import { PrismaModule } from './prisma/prisma.module';
     TasksModule,
     CollaborationModule,
     FilesModule,
+    ReportingModule,
     AuditModule,
     HealthModule,
   ],

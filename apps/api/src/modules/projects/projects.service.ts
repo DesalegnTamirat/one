@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ProjectStatus, TaskStatus, type Prisma } from '@prisma/client';
+import { RedisCacheService } from '../../common/cache/redis-cache.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
   AddProjectMemberDto,
@@ -10,7 +11,10 @@ import type {
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: RedisCacheService,
+  ) {}
 
   async create(organizationId: string, actorUserId: string, dto: CreateProjectDto) {
     const project = await this.prisma.project.create({
@@ -34,6 +38,7 @@ export class ProjectsService {
       },
     });
 
+    await this.cache.invalidateOrganization(organizationId);
     return project;
   }
 
@@ -155,6 +160,7 @@ export class ProjectsService {
       },
     });
 
+    await this.cache.invalidateOrganization(organizationId);
     return updated;
   }
 
@@ -179,6 +185,7 @@ export class ProjectsService {
       },
     });
 
+    await this.cache.invalidateOrganization(organizationId);
     return archived;
   }
 

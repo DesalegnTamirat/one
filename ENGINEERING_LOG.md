@@ -59,3 +59,10 @@
 - Updated `docker-compose.yml` to use `chrislusf/seaweedfs:latest` (`server -dir=/data -s3 -s3.port=9000`) for unauthenticated local S3-compatible object storage after `minio/minio` Hub/Quay images returned access errors.
 - Implemented `S3StorageService` (`@aws-sdk/client-s3` with `forcePathStyle: true`) and `FilesModule` enforcing `10 MiB` max size, MIME allowlist, path-traversal filename sanitization, SHA-256 checksums, `X-Content-Type-Options: nosniff` streaming downloads, and `FILE_READ`/`FILE_WRITE`/`FILE_DELETE` RBAC.
 - Verified upload, MIME rejection, S3 round-trip download, deletion, and cross-tenant isolation in `apps/api/test/files.e2e-spec.ts`.
+
+## 2026-12-05 — Mission 9 (Dashboard, Reporting & Targeted Caching)
+
+- Implemented `CacheModule` / `RedisCacheService` (`ioredis`) using O(1) per-organization cache version counters (`flowdesk:org_version:<orgId>`) for instant invalidation without Redis key scans.
+- Implemented `ReportingModule` (`GET /reports/dashboard`, `/reports/workload`, `/reports/completion`) using aggregated `groupBy` / `count` queries with `projectId` and date-range filters.
+- Wired `RedisCacheService.invalidateOrganization` into `ProjectsService` and `TasksService` mutations.
+- Verified reporting accuracy, Redis cache hit/miss + invalidation on task creation, and cross-tenant isolation in `apps/api/test/reporting.e2e-spec.ts`.
