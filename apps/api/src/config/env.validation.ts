@@ -10,6 +10,11 @@ const envSchema = z
     REDIS_HOST: z.string().min(1).default('localhost'),
     REDIS_PORT: z.coerce.number().int().positive().default(6381),
     REDIS_URL: z.string().min(1).optional(),
+    S3_ENDPOINT: z.string().min(1).default('http://localhost:9000'),
+    S3_REGION: z.string().min(1).default('us-east-1'),
+    S3_BUCKET: z.string().min(1).default('flowdesk-files'),
+    S3_ACCESS_KEY: z.string().min(1).default('flowdesk_minio'),
+    S3_SECRET_KEY: z.string().min(1).default('flowdesk_minio_secret'),
     JWT_ACCESS_SECRET: z
       .string()
       .min(32)

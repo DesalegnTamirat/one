@@ -9,6 +9,7 @@ import { validateEnv, type AppEnv } from './config/env.validation';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CollaborationModule } from './modules/collaboration/collaboration.module';
+import { FilesModule } from './modules/files/files.module';
 import { HealthModule } from './modules/health/health.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
@@ -49,6 +50,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ProjectsModule,
     TasksModule,
     CollaborationModule,
+    FilesModule,
     AuditModule,
     HealthModule,
   ],

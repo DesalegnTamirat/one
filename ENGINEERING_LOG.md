@@ -52,3 +52,10 @@
 - Wired `@nestjs/bullmq` + `ioredis` against Redis (`localhost:6381`) with exponential backoff retries (`attempts: 3`) and an idempotent `NotificationsProcessor` (`upsert` on `idempotencyKey`).
 - Implemented `CollaborationModule` for task comments, org-scoped `@email` mention parsing, task activity history, and notification listing/mark-read endpoints.
 - Verified BullMQ mention dispatch, processor idempotency on duplicate jobs, and cross-tenant isolation in `apps/api/test/collaboration.e2e-spec.ts`.
+
+## 2026-12-05 — Mission 8 (S3-Compatible File Storage & Access Control)
+
+- Added `FileObject` model to `apps/api/prisma/schema.prisma` with composite `[projectId, organizationId]` and `[taskId, organizationId]` foreign keys and applied migration `20261205073814_add_file_objects`.
+- Updated `docker-compose.yml` to use `chrislusf/seaweedfs:latest` (`server -dir=/data -s3 -s3.port=9000`) for unauthenticated local S3-compatible object storage after `minio/minio` Hub/Quay images returned access errors.
+- Implemented `S3StorageService` (`@aws-sdk/client-s3` with `forcePathStyle: true`) and `FilesModule` enforcing `10 MiB` max size, MIME allowlist, path-traversal filename sanitization, SHA-256 checksums, `X-Content-Type-Options: nosniff` streaming downloads, and `FILE_READ`/`FILE_WRITE`/`FILE_DELETE` RBAC.
+- Verified upload, MIME rejection, S3 round-trip download, deletion, and cross-tenant isolation in `apps/api/test/files.e2e-spec.ts`.

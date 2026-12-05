@@ -66,6 +66,7 @@ model User {
   auditLogs           AuditLog[]               @relation("AuditActor")
   notifications       Notification[]
   taskActivities      TaskActivity[]           @relation("TaskActivityActor")
+  uploadedFiles       FileObject[]             @relation("FileUploader")
 
   @@index([isActive])
 }
@@ -85,6 +86,7 @@ model Organization {
   projects      Project[]
   tasks         Task[]
   notifications Notification[]
+  files         FileObject[]
 }
 
 model OrganizationMembership {
@@ -202,6 +204,7 @@ model Project {
   organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   members      ProjectMember[]
   tasks        Task[]
+  files        FileObject[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])
@@ -245,6 +248,7 @@ model Task {
   assignee     OrganizationMembership? @relation("TaskAssignee", fields: [assigneeMembershipId, organizationId], references: [id, organizationId], onDelete: SetNull)
   comments     TaskComment[]
   activities   TaskActivity[]
+  files        FileObject[]
 
   @@unique([id, organizationId])
   @@index([organizationId, projectId, status])
@@ -299,6 +303,30 @@ model Notification {
   recipient    User         @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, recipientUserId, readAt, createdAt])
+}
+
+model FileObject {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @db.Uuid
+  projectId        String?  @db.Uuid
+  taskId           String?  @db.Uuid
+  uploadedByUserId String?  @db.Uuid
+  originalName     String
+  storageKey       String   @unique
+  mimeType         String
+  sizeBytes        Int
+  checksumSha256   String
+  createdAt        DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  task         Task?        @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  uploadedBy   User?        @relation("FileUploader", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([id, organizationId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, projectId])
+  @@index([organizationId, taskId])
 }
 
 model AuditLog {
